@@ -103,6 +103,39 @@ namespace TopSolidMcpServer.Protocol
         }
 
         /// <summary>
+        /// The key presented by a request: the X-API-Key header, or else the token of an
+        /// "Authorization: Bearer" header (ChatGPT / Codex offer a bearer-token field). Null when
+        /// neither carries one.
+        /// </summary>
+        public static string PresentedKey(string apiKeyHeader, string authorizationHeader)
+        {
+            if (!string.IsNullOrWhiteSpace(apiKeyHeader)) return apiKeyHeader.Trim();
+            if (string.IsNullOrWhiteSpace(authorizationHeader)) return null;
+            string value = authorizationHeader.Trim();
+            const string scheme = "Bearer ";
+            if (value.Length <= scheme.Length || !value.StartsWith(scheme, StringComparison.OrdinalIgnoreCase)) return null;
+            string token = value.Substring(scheme.Length).Trim();
+            return token.Length == 0 ? null : token;
+        }
+
+        /// <summary>
+        /// The HttpListener prefixes tried in turn. "+" (every interface) needs admin rights or a URL
+        /// ACL. Without them, localhost AND 127.0.0.1 are bound together: a listener on localhost alone
+        /// answers 400 to a request whose Host is 127.0.0.1, which is how ChatGPT / Codex configs often
+        /// write the URL. localhost alone stays as the last resort.
+        /// </summary>
+        public static string[][] ListenPrefixSets(int port)
+        {
+            string localhost = "http://localhost:" + port + "/";
+            return new[]
+            {
+                new[] { "http://+:" + port + "/" },
+                new[] { localhost, "http://127.0.0.1:" + port + "/" },
+                new[] { localhost }
+            };
+        }
+
+        /// <summary>
         /// Generates a session id for the streamable-HTTP handshake (UUID v4).
         /// </summary>
         public static string NewSessionId()

@@ -30,7 +30,7 @@ TopSolid MCP supporte deux modes de connexion. L'endpoint HTTP natif est recomma
 | **Continue** | Oui | Oui | |
 | **OpenClaw** | Via sous-agent | Via URL | Config `openclaw.json` |
 | **claude.ai** (web + app) | Non | Oui (tunnel requis) | Voir [bridge-http](./bridge-http) |
-| **ChatGPT Desktop** | Non | Non | Pas de support MCP local |
+| **ChatGPT Desktop / Codex** | Non | Oui | `%USERPROFILE%\.codex\config.toml`, cle par variable d'environnement (v1.8.24+ pour `127.0.0.1` et Bearer) |
 
 ---
 
@@ -359,11 +359,51 @@ Voir le **[guide HTTP complet](./bridge-http)** pour l'installation pas-a-pas, l
 
 ---
 
-## ChatGPT Desktop
+## ChatGPT Desktop et Codex
 
-::: danger Non supporte
-ChatGPT Desktop ne supporte pas les serveurs MCP locaux (mai 2026). Utilisez Claude Desktop, Cursor ou Claude Code.
+L'application ChatGPT Desktop (onglet Codex, page **Plugins > MCPs**) et Codex en ligne de commande lisent la meme configuration : `%USERPROFILE%\.codex\config.toml`. Elles se branchent sur l'endpoint HTTP natif.
+
+**1. Mettre la cle dans une variable d'environnement.** Copiez la cle par le menu de l'icone TopSolid MCP (**Copier la cle API**), puis, dans PowerShell :
+
+```powershell
+setx TOPSOLID_MCP_API_KEY "tsmcp_votre_cle"
+```
+
+Fermez et relancez ChatGPT Desktop (ou ouvrez un nouveau terminal pour Codex) : une variable creee par `setx` n'est vue que des programmes lances apres. Le serveur lit aussi cette variable quand il n'a pas encore de cle enregistree.
+
+**2a. Par l'interface** (Plugins > MCPs > Add, type *Streamable HTTP*) :
+
+| Champ | Valeur |
+|---|---|
+| URL | `http://127.0.0.1:8080/mcp` |
+| Headers from environment variables | `X-API-Key` → `TOPSOLID_MCP_API_KEY` |
+
+Le champ **Bearer token env var** marche aussi (v1.8.24+) : mettez-y `TOPSOLID_MCP_API_KEY` a la place de l'en-tete. N'utilisez qu'un des deux.
+
+**2b. Ou directement dans `config.toml` :**
+
+```toml
+[mcp_servers.topsolid]
+url = "http://127.0.0.1:8080/mcp"
+enabled = true
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.topsolid.env_http_headers]
+"X-API-Key" = "TOPSOLID_MCP_API_KEY"
+```
+
+ou, en Bearer : `bearer_token_env_var = "TOPSOLID_MCP_API_KEY"` dans la section `[mcp_servers.topsolid]`, sans la section `env_http_headers`.
+
+::: tip `tool_timeout_sec`
+120 s laisse de la marge a une recette longue. Le serveur rend de lui-meme la main au bout de 60 s par script (`TOPSOLID_MCP_SCRIPT_TIMEOUT_SEC`) et des qu'une boite de dialogue de TopSolid attend une reponse (v1.8.24+) : gardez `tool_timeout_sec` au-dessus de ce delai.
 :::
+
+::: warning Avant la v1.8.24 : `localhost` au lieu de `127.0.0.1`
+Sans droits administrateur, les versions anterieures n'ecoutent que sur `http://localhost:8080/` et repondent **400 Bad Request** a une URL en `127.0.0.1`. Avec une version anterieure, ecrivez `http://localhost:8080/mcp`. Depuis la v1.8.24, le serveur ecoute sur les deux.
+:::
+
+La cle est stockee en clair dans les variables d'environnement de votre session Windows, lisibles par les programmes que vous lancez. Elle ne protege que l'acces local au serveur : ne la reutilisez pas ailleurs.
 
 ---
 
@@ -433,6 +473,12 @@ En mode stdio avec plusieurs clients, forcez l'arret :
 ```powershell
 Get-Process TopSolidMcpServer -ErrorAction SilentlyContinue | Stop-Process
 ```
+
+### `400 Bad Request` sur `http://127.0.0.1:8080/mcp`
+Serveur anterieur a la v1.8.24 lance sans droits administrateur : il n'ecoute que sur `localhost`, et Windows (`HttpListener`) rejette en 400 toute requete adressee a `127.0.0.1`, avant meme qu'elle atteigne le serveur. Mettez a jour, ou ecrivez `http://localhost:8080/mcp` dans le client.
+
+### `401 Unauthorized`
+La cle n'est pas arrivee ou ne correspond pas. Avec une cle par variable d'environnement (ChatGPT, Codex), verifiez que le client a ete relance apres `setx`. Le serveur accepte la cle dans l'en-tete `X-API-Key` ou en `Authorization: Bearer` (v1.8.24+).
 
 ### `Connect() retourne false`
 Normal dans TopSolid v7.20 (bug connu). Le serveur verifie via `TopSolidHost.Version > 0` a la place. Si les outils fonctionnent, tout va bien.
