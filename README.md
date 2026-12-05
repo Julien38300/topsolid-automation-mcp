@@ -47,7 +47,7 @@ Since **v1.8.0** the tray also handles:
 - **Report a bug / Suggest a feature** — prefilled GitHub issue (template, version, OS and connection state auto-injected; API key scrubbed).
 - **Language (v1.8.19)** — the whole UI (tray menus, settings, API-key and update dialogs, installer, updater) follows the Windows **display language**: French on `fr-*` systems, English everywhere else (Dutch, German, English…), with an English fallback for anything untranslated and an `Automatic / Français / English` override in the tray settings. A French *regional format* with a non-French display language still gets English.
 
-Then point your MCP client at `http://127.0.0.1:8080/mcp` (v1.8.0+: the native endpoint, `X-API-Key` required as soon as a key is defined). Details: [`install/README.md`](./install/README.md).
+Then point your MCP client at `http://127.0.0.1:8080/mcp` (v1.8.0+: the native endpoint, `X-API-Key` required as soon as a key is defined; since v1.8.24 `Authorization: Bearer <key>` works too, and `127.0.0.1` answers without admin rights, where older versions answered 400 and needed `localhost`). ChatGPT Desktop and Codex: see [Integration](https://julien38300.github.io/topsolid-automation-mcp/guide/integration#chatgpt-desktop-et-codex). Details: [`install/README.md`](./install/README.md).
 
 The native endpoint validates the `Origin` header per the MCP HTTP transport spec (DNS-rebinding defense): no Origin (CLI/MCP clients) and `localhost`/`127.0.0.1`/`[::1]` origins are allowed, any other host is rejected with HTTP 403; extra origins can be whitelisted with the `TOPSOLID_MCP_ALLOWED_ORIGINS` environment variable.
 

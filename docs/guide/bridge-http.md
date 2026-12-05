@@ -44,7 +44,7 @@ Le serveur natif parle **Streamable HTTP** (spec MCP 2025-03-26) directement sur
 Depuis la **v1.8.0**, le serveur embarque son propre endpoint HTTP natif (`/mcp` sur le port 8080, redéfinissable par `TOPSOLID_MCP_HTTP_PORT`) **avec authentification `X-API-Key`** : plus besoin du proxy Node pour un usage local ou tunnelisé.
 
 - La clé est **générée, copiée, régénérée et révoquée depuis l'icône tray** (menu *Clé API*). Elle est stockée **chiffrée (DPAPI)** dans `settings.json` — jamais en clair sur le disque.
-- Sans clé dans `settings.json` (DPAPI) et sans variable `TOPSOLID_MCP_API_KEY`, l'exe **génère automatiquement une clé au démarrage** et la persiste — l'endpoint n'est jamais « wide open » par accident. Dès qu'une clé existe, elle est **exigée sur chaque requête** (`X-API-Key` header). Le menu tray affiche la clé masquée (4 derniers caractères seulement).
+- Sans clé dans `settings.json` (DPAPI) et sans variable `TOPSOLID_MCP_API_KEY`, l'exe **génère automatiquement une clé au démarrage** et la persiste — l'endpoint n'est jamais « wide open » par accident. Dès qu'une clé existe, elle est **exigée sur chaque requête** : en-tête `X-API-Key`, ou `Authorization: Bearer <clé>` (v1.8.24+, pour les clients qui ne proposent qu'un jeton Bearer, comme ChatGPT / Codex). Le menu tray affiche la clé masquée (4 derniers caractères seulement).
 - Les clients distants doivent envoyer l'en-tête `X-API-Key: <votre-cle>` à chaque appel.
 :::
 

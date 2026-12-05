@@ -76,20 +76,21 @@ namespace TopSolidMcpServer.Protocol
         /// </summary>
         public void Start()
         {
-            var prefixes = new[] { "http://+:" + _port + "/", "http://localhost:" + _port + "/" };
-            foreach (var prefix in prefixes)
+            foreach (var prefixSet in McpHttpAuthLogic.ListenPrefixSets(_port))
             {
+                var listener = new HttpListener();
                 try
                 {
-                    var listener = new HttpListener();
-                    listener.Prefixes.Add(prefix);
+                    foreach (var prefix in prefixSet)
+                        listener.Prefixes.Add(prefix);
                     listener.Start();
                     _listener = listener;
                     break;
                 }
                 catch (HttpListenerException ex)
                 {
-                    Console.Error.WriteLine("[MCP-HTTP] Cannot bind " + prefix + ": " + ex.Message);
+                    Console.Error.WriteLine("[MCP-HTTP] Cannot bind " + string.Join(" + ", prefixSet) + ": " + ex.Message);
+                    try { listener.Close(); } catch { }
                 }
             }
 
@@ -99,7 +100,7 @@ namespace TopSolidMcpServer.Protocol
             _running = true;
             _thread = new Thread(AcceptLoop) { IsBackground = true, Name = "McpHttpServer" };
             _thread.Start();
-            Console.Error.WriteLine("[MCP-HTTP] Listening on " + _listener.Prefixes.FirstOrDefault());
+            Console.Error.WriteLine("[MCP-HTTP] Listening on " + string.Join(" + ", _listener.Prefixes));
         }
 
         /// <summary>Stops the listener and the accept thread.</summary>
@@ -152,7 +153,8 @@ namespace TopSolidMcpServer.Protocol
                 Console.Error.WriteLine("[MCP-HTTP] " + ctx.Request.HttpMethod + " " + ctx.Request.Url.PathAndQuery
                     + " from " + (ctx.Request.RemoteEndPoint != null ? ctx.Request.RemoteEndPoint.Address.ToString() : "?")
                     + " UA=" + (ctx.Request.Headers["User-Agent"] ?? "-")
-                    + " key=" + (ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader] != null ? "yes" : "no")
+                    + " key=" + (ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader] != null ? "yes"
+                        : McpHttpAuthLogic.PresentedKey(null, ctx.Request.Headers["Authorization"]) != null ? "bearer" : "no")
                     + " accept=" + (ctx.Request.Headers["Accept"] ?? "-"));
                 // MCP spec (HTTP transport): a local server MUST validate the Origin
                 // header — browsers always send it on cross-site POSTs, so a request
@@ -171,7 +173,7 @@ namespace TopSolidMcpServer.Protocol
                     ctx.Response.Headers["Access-Control-Allow-Origin"] = requestOrigin;
                 if (ctx.Request.HttpMethod == "OPTIONS")
                 {
-                    ctx.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, X-API-Key, Mcp-Session-Id, Mcp-Protocol-Version";
+                    ctx.Response.Headers["Access-Control-Allow-Headers"] = "Content-Type, X-API-Key, Authorization, Mcp-Session-Id, Mcp-Protocol-Version";
                     ctx.Response.Headers["Access-Control-Allow-Methods"] = "POST, GET, DELETE, OPTIONS";
                     ctx.Response.StatusCode = 204;
                     ctx.Response.Close();
@@ -206,10 +208,10 @@ namespace TopSolidMcpServer.Protocol
                 if (ctx.Request.HttpMethod == "GET")
                 {
                     string expectedGet = _getApiKey();
-                    string presentedGet = ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader];
+                    string presentedGet = McpHttpAuthLogic.PresentedKey(ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader], ctx.Request.Headers["Authorization"]);
                     if (!McpHttpAuthLogic.IsAuthorized(expectedGet, presentedGet))
                     {
-                        WriteJson(ctx, 401, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32001,\"message\":\"Unauthorized: invalid or missing X-API-Key\"}}");
+                        WriteJson(ctx, 401, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32001,\"message\":\"Unauthorized: invalid or missing API key (X-API-Key header or Authorization: Bearer)\"}}");
                         return;
                     }
                     OpenSseStream(ctx);
@@ -218,10 +220,10 @@ namespace TopSolidMcpServer.Protocol
 
                 // Auth on everything else (POST and DELETE alike).
                 string expected = _getApiKey();
-                string presented = ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader];
+                string presented = McpHttpAuthLogic.PresentedKey(ctx.Request.Headers[McpHttpAuthLogic.ApiKeyHeader], ctx.Request.Headers["Authorization"]);
                 if (!McpHttpAuthLogic.IsAuthorized(expected, presented))
                 {
-                    WriteJson(ctx, 401, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32001,\"message\":\"Unauthorized: invalid or missing X-API-Key\"}}");
+                    WriteJson(ctx, 401, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32001,\"message\":\"Unauthorized: invalid or missing API key (X-API-Key header or Authorization: Bearer)\"}}");
                     return;
                 }
 
