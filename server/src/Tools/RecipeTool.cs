@@ -5535,12 +5535,22 @@ return ""Replaced the active Part's single revolve profile and saved."";") },
                 "PdmObjectId projPdm = TopSolidHost.Pdm.GetCurrentProject();\n" +
                 "if (!string.IsNullOrEmpty(projName))\n" +
                 "{\n" +
-                "    PdmObjectId exact = PdmObjectId.Empty;\n" +
+                "    var exact = new List<PdmObjectId>();\n" +
                 "    foreach (var p in TopSolidHost.Pdm.GetProjects(true, true))\n" +
-                "        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase)) { exact = p; break; }\n" +
-                "    if (exact.IsEmpty) exact = TopSolidHost.Pdm.SearchProjectByName(projName);\n" +
-                "    if (exact.IsEmpty) return \"Error: Project '\" + projName + \"' not found.\";\n" +
-                "    projPdm = exact;\n" +
+                "        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase) && !exact.Contains(p)) exact.Add(p);\n" +
+                "    var similar = new List<string>();\n" +
+                "    if (exact.Count == 0)\n" +
+                "    {\n" +
+                "        foreach (var p in TopSolidHost.Pdm.SearchProjectByName(projName))\n" +
+                "        {\n" +
+                "            string n = TopSolidHost.Pdm.GetName(p);\n" +
+                "            if (string.Equals(n, projName, StringComparison.OrdinalIgnoreCase)) { if (!exact.Contains(p)) exact.Add(p); }\n" +
+                "            else if (similar.Count < 10 && !similar.Contains(n)) similar.Add(n);\n" +
+                "        }\n" +
+                "    }\n" +
+                "    if (exact.Count == 0) return \"Error: Project '\" + projName + \"' not found (exact name).\" + (similar.Count > 0 ? \" Similar: \" + string.Join(\", \", similar.ToArray()) + \".\" : \"\");\n" +
+                "    if (exact.Count > 1) return \"Error: \" + exact.Count + \" projects are named '\" + projName + \"'. Make the target project current in TopSolid and call again without a project name.\";\n" +
+                "    projPdm = exact[0];\n" +
                 "}\n" +
                 "if (projPdm.IsEmpty) return \"Error: No current project.\";\n" +
                 "System.IO.Directory.CreateDirectory(outputDir);\n" +
@@ -5574,12 +5584,22 @@ return ""Replaced the active Part's single revolve profile and saved."";") },
                 "PdmObjectId projPdm = TopSolidHost.Pdm.GetCurrentProject();\n" +
                 "if (!string.IsNullOrEmpty(projName))\n" +
                 "{\n" +
-                "    PdmObjectId exact = PdmObjectId.Empty;\n" +
+                "    var exact = new List<PdmObjectId>();\n" +
                 "    foreach (var p in TopSolidHost.Pdm.GetProjects(true, true))\n" +
-                "        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase)) { exact = p; break; }\n" +
-                "    if (exact.IsEmpty) exact = TopSolidHost.Pdm.SearchProjectByName(projName);\n" +
-                "    if (exact.IsEmpty) return \"Error: Project '\" + projName + \"' not found.\";\n" +
-                "    projPdm = exact;\n" +
+                "        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase) && !exact.Contains(p)) exact.Add(p);\n" +
+                "    var similar = new List<string>();\n" +
+                "    if (exact.Count == 0)\n" +
+                "    {\n" +
+                "        foreach (var p in TopSolidHost.Pdm.SearchProjectByName(projName))\n" +
+                "        {\n" +
+                "            string n = TopSolidHost.Pdm.GetName(p);\n" +
+                "            if (string.Equals(n, projName, StringComparison.OrdinalIgnoreCase)) { if (!exact.Contains(p)) exact.Add(p); }\n" +
+                "            else if (similar.Count < 10 && !similar.Contains(n)) similar.Add(n);\n" +
+                "        }\n" +
+                "    }\n" +
+                "    if (exact.Count == 0) return \"Error: Project '\" + projName + \"' not found (exact name).\" + (similar.Count > 0 ? \" Similar: \" + string.Join(\", \", similar.ToArray()) + \".\" : \"\");\n" +
+                "    if (exact.Count > 1) return \"Error: \" + exact.Count + \" projects are named '\" + projName + \"'. Make the target project current in TopSolid and call again without a project name.\";\n" +
+                "    projPdm = exact[0];\n" +
                 "}\n" +
                 "if (projPdm.IsEmpty) return \"Error: No current project.\";\n" +
                 "var errors = new Dictionary<string, string>();\n" +
@@ -5601,9 +5621,10 @@ return ""Replaced the active Part's single revolve profile and saved."";") },
                 "    var errSb = new System.Text.StringBuilder();\n" +
                 "    errSb.AppendLine(\"Warning: Import completed with \" + errors.Count + \" message(s):\");\n" +
                 "    foreach (var kv in errors) errSb.AppendLine(\"  \" + kv.Key + \": \" + kv.Value);\n" +
-                "    return errSb.ToString();\n" +
+                "    __message = errSb.ToString();\n" +
+                "    return;\n" +
                 "}\n" +
-                "return \"OK: Imported XLIFF localization into project '\" + TopSolidHost.Pdm.GetName(projPdm) + \"' from '\" + targetPath + \"' (0 errors).\";") },
+                "__message = \"OK: Imported XLIFF localization into project '\" + TopSolidHost.Pdm.GetName(projPdm) + \"' from '\" + targetPath + \"' (0 errors).\";") },
         };
 
         // Shortcut factory methods for readability.

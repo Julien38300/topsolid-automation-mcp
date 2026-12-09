@@ -6771,12 +6771,22 @@ if (!string.IsNullOrEmpty(raw))
 PdmObjectId projPdm = TopSolidHost.Pdm.GetCurrentProject();
 if (!string.IsNullOrEmpty(projName))
 {
-    PdmObjectId exact = PdmObjectId.Empty;
+    var exact = new List<PdmObjectId>();
     foreach (var p in TopSolidHost.Pdm.GetProjects(true, true))
-        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase)) { exact = p; break; }
-    if (exact.IsEmpty) exact = TopSolidHost.Pdm.SearchProjectByName(projName);
-    if (exact.IsEmpty) return "Error: Project '" + projName + "' not found.";
-    projPdm = exact;
+        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase) && !exact.Contains(p)) exact.Add(p);
+    var similar = new List<string>();
+    if (exact.Count == 0)
+    {
+        foreach (var p in TopSolidHost.Pdm.SearchProjectByName(projName))
+        {
+            string n = TopSolidHost.Pdm.GetName(p);
+            if (string.Equals(n, projName, StringComparison.OrdinalIgnoreCase)) { if (!exact.Contains(p)) exact.Add(p); }
+            else if (similar.Count < 10 && !similar.Contains(n)) similar.Add(n);
+        }
+    }
+    if (exact.Count == 0) return "Error: Project '" + projName + "' not found (exact name)." + (similar.Count > 0 ? " Similar: " + string.Join(", ", similar.ToArray()) + "." : "");
+    if (exact.Count > 1) return "Error: " + exact.Count + " projects are named '" + projName + "'. Make the target project current in TopSolid and call again without a project name.";
+    projPdm = exact[0];
 }
 if (projPdm.IsEmpty) return "Error: No current project.";
 System.IO.Directory.CreateDirectory(outputDir);
@@ -6815,12 +6825,22 @@ if (sep >= 0)
 PdmObjectId projPdm = TopSolidHost.Pdm.GetCurrentProject();
 if (!string.IsNullOrEmpty(projName))
 {
-    PdmObjectId exact = PdmObjectId.Empty;
+    var exact = new List<PdmObjectId>();
     foreach (var p in TopSolidHost.Pdm.GetProjects(true, true))
-        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase)) { exact = p; break; }
-    if (exact.IsEmpty) exact = TopSolidHost.Pdm.SearchProjectByName(projName);
-    if (exact.IsEmpty) return "Error: Project '" + projName + "' not found.";
-    projPdm = exact;
+        if (string.Equals(TopSolidHost.Pdm.GetName(p), projName, StringComparison.OrdinalIgnoreCase) && !exact.Contains(p)) exact.Add(p);
+    var similar = new List<string>();
+    if (exact.Count == 0)
+    {
+        foreach (var p in TopSolidHost.Pdm.SearchProjectByName(projName))
+        {
+            string n = TopSolidHost.Pdm.GetName(p);
+            if (string.Equals(n, projName, StringComparison.OrdinalIgnoreCase)) { if (!exact.Contains(p)) exact.Add(p); }
+            else if (similar.Count < 10 && !similar.Contains(n)) similar.Add(n);
+        }
+    }
+    if (exact.Count == 0) return "Error: Project '" + projName + "' not found (exact name)." + (similar.Count > 0 ? " Similar: " + string.Join(", ", similar.ToArray()) + "." : "");
+    if (exact.Count > 1) return "Error: " + exact.Count + " projects are named '" + projName + "'. Make the target project current in TopSolid and call again without a project name.";
+    projPdm = exact[0];
 }
 if (projPdm.IsEmpty) return "Error: No current project.";
 var errors = new Dictionary<string, string>();
@@ -6842,7 +6862,8 @@ if (errors.Count > 0)
     var errSb = new System.Text.StringBuilder();
     errSb.AppendLine("Warning: Import completed with " + errors.Count + " message(s):");
     foreach (var kv in errors) errSb.AppendLine("  " + kv.Key + ": " + kv.Value);
-    return errSb.ToString();
+    __message = errSb.ToString();
+    return;
 }
-return "OK: Imported XLIFF localization into project '" + TopSolidHost.Pdm.GetName(projPdm) + "' from '" + targetPath + "' (0 errors).";
+__message = "OK: Imported XLIFF localization into project '" + TopSolidHost.Pdm.GetName(projPdm) + "' from '" + targetPath + "' (0 errors).";
 ```
