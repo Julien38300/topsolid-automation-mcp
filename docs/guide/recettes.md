@@ -302,8 +302,8 @@ Export du document actif vers differents formats CAO/dessin. Le chemin est optio
 | `export_iges` | Export IGES. Format historique d'echange CAO, encore utilise dans l'aeronautique. Refuse un document sans forme depuis v1.8.16. | `Documents.Export()` avec exporteur IGES — `value` = chemin (optionnel), `chemin\|force` pour passer outre | WRITE-DISK |
 | `list_exporters` | Liste tous les formats d'export disponibles dans l'installation TopSolid. | `Documents.GetExporterNames()` | READ |
 | `export_bom_csv` | Exporte la nomenclature (BOM) du document en format texte avec colonnes separees. | Lecture `Nomenclatures` → format texte | READ |
-| `export_project_xliff` **(v1.8.13)** | Exporte le dictionnaire de traduction (`.xliff`) de tout un projet PDM recursivement (dossiers, documents, parametres, proprietes). | `Pdm.ExportLocalizations(projects, cultures, dir, ".xliff", false)` — `value=[projet;]culture;dossier` | WRITE-DISK |
-| `import_project_xliff` **(v1.8.13)** | Importe un fichier ou dossier `.xliff` traduit dans un projet PDM sans modifier les noms invariants. | `Pdm.ImportDictionnaries()` / `Pdm.ImportLocalizations()` — `value=[projet;]chemin_xliff` | WRITE-PDM |
+| `export_project_xliff` **(v1.8.13)** | Exporte le dictionnaire de traduction (`.xliff`) de tout un projet PDM recursivement (dossiers, documents, parametres, proprietes). | `Pdm.ExportLocalizations(projects, cultures, dir, ".xliff", false)` — `value=[projet;]culture;dossier`. Le projet est cherché au nom exact ; s'il manque ou si plusieurs projets portent ce nom, la recette s'arrête et le dit. | WRITE-DISK |
+| `import_project_xliff` **(v1.8.13)** | Importe un fichier ou dossier `.xliff` traduit dans un projet PDM sans modifier les noms invariants. | `Pdm.ImportDictionnaries()` / `Pdm.ImportLocalizations()` — `value=[projet;]chemin_xliff`, même recherche du projet au nom exact. | WRITE-PDM |
 
 ### Audit et verification
 
