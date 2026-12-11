@@ -1,4 +1,4 @@
-# Installation TopSolid MCP — guide noob
+# Installation de TopSolid MCP
 
 **Tout se fait en double-clic. Aucune ligne de commande à taper, aucun Node.js à installer.**
 

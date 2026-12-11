@@ -60,7 +60,7 @@ winget install --id Cloudflare.cloudflared
 
 ## Démarrer le serveur HTTP natif (local uniquement)
 
-**La voie noob (recommandée)** : double-clic `install\Installer_TopSolidMCP.bat` — clé API générée automatiquement (DPAPI), tâche planifiée créée, nettoyage de toute installation bridge v1.7.
+**Installation par double-clic (recommandée)** : double-clic `install\Installer_TopSolidMCP.bat` — clé API générée automatiquement (DPAPI), tâche planifiée créée, nettoyage de toute installation bridge v1.7.
 
 **La voie manuelle** :
 ```powershell
