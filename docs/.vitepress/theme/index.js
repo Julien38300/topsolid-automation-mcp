@@ -1,4 +1,5 @@
 import DefaultTheme from 'vitepress/theme'
+import './custom.css'
 import RecipeTable from './components/RecipeTable.vue'
 
 export default {

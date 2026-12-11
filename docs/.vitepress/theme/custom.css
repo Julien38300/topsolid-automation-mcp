@@ -1,0 +1,10 @@
+/* Ready-to-paste agent prompt (guide/quickstart): wrap long lines, keep the frame short. */
+.vp-doc .agent-prompt div[class*='language-'] pre,
+.vp-doc .agent-prompt div[class*='language-'] code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.vp-doc .agent-prompt div[class*='language-'] pre {
+  max-height: 20rem;
+  overflow-y: auto;
+}

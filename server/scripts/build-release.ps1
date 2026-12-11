@@ -144,13 +144,13 @@ if (Test-Path $runtimesSrc) {
 Set-Content -Path (Join-Path $releaseDir "version.txt") -Value $Version -NoNewline
 Write-Host "  + version.txt ($Version)" -ForegroundColor Gray
 
-# --- Noob install: ship install/ ---
+# --- Double-click install: ship install/ ---
 $projectRootAll = Split-Path -Parent $projectRoot
 foreach ($dir in @("install")) {
     $srcDirShip = Join-Path $projectRootAll $dir
     if (Test-Path $srcDirShip) {
         Copy-Item $srcDirShip (Join-Path $releaseDir $dir) -Recurse -Force
-        Write-Host "  + $dir/ (noob install)" -ForegroundColor Gray
+        Write-Host "  + $dir/ (double-click install)" -ForegroundColor Gray
     }
 }
 

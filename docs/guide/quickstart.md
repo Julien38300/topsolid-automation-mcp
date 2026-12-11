@@ -1,82 +1,107 @@
-# Demarrage rapide
+# Démarrage rapide
 
-## Prerequis
+Trois étapes et une dizaine de minutes. Vous installez le serveur, puis votre assistant IA fait la configuration pour vous.
 
-- **TopSolid 7.15+** installe et lance
-- **Windows 10+** (.NET Framework 4.8 inclus)
+**Il vous faut** : un PC Windows 10 ou 11 avec TopSolid 7.15 ou plus récent, et un assistant IA qui accepte les serveurs MCP (Claude Desktop, Claude Code, ChatGPT Desktop, Cursor, VS Code…).
 
-## La voie noob — tout en double-clic (v1.8.0+)
+## 1. Autoriser l'accès dans TopSolid
 
-Depuis la v1.8.0, le zip de release contient un dossier `install/` qui rend le serveur natif HTTP accessible sans aucune ligne de commande, sans Node.js :
+À faire une seule fois. Dans TopSolid : **Outils › Options › Général**, section **Automation** tout en bas.
 
-1. **Dezipper** la release, par exemple dans `C:\TopSolidMCP\`
-2. **Double-clic** sur `install\Installer_TopSolidMCP.bat`
-3. **Suivre la fenetre** : la cle API se genere toute seule (chiffree DPAPI dans `settings.json`, copiee dans le presse-papiers), la tache planifiee de demarrage automatique s'enregistre toute seule, les restes d'une ancienne installation bridge v1.7 sont nettoyés
+1. Cochez **Gérer l'accès distant**.
+2. Laissez le port **8090**.
+3. Validez, puis **redémarrez TopSolid**.
 
-Un processus unique tourne : le serveur natif (stdio + endpoint HTTP sur le port 8080). L'icône près de l'horloge (systray) en est le reflet. Clic droit pour Statut / Redemarrer / Arreter / Clé API. Details dans [`install/README.md`](https://github.com/Julien38300/topsolid-automation-mcp/blob/main/install/README.md).
+## 2. Installer le serveur
 
-::: tip v1.8.0+ — tray enrichi
-Depuis la **v1.8.0**, l'icône tray gère aussi :
+1. Téléchargez `TopSolidMcpServer-vX.Y.Z.zip` sur la [page des versions](https://github.com/Julien38300/topsolid-automation-mcp/releases/latest).
+2. Dézippez-le, par exemple dans `C:\TopSolidMCP\`.
+3. Double-cliquez sur `install\Installer_TopSolidMCP.bat` et suivez la fenêtre.
 
-- **Clé API** — générer / copier / régénérer / révoquer la clé `X-API-Key` de l'endpoint HTTP natif (stockée chiffrée DPAPI dans `settings.json`, jamais en clair).
-- **Connexion automatique** — le serveur se reconnecte seul à TopSolid s'il a été lancé avant TopSolid ou si TopSolid est relancé (backoff 15 s → 30 s → 60 s plafonné). Activable/désactivable depuis le menu, état mémorisé.
-- **Nouveautés** — ouvre directement la page GitHub de la **release installée** (corrections, évolutions). Le bouton *Vérifier les mises à jour* ouvre maintenant automatiquement cette page au lancement de la mise à jour.
-- **Nouvelle version (v1.8.21+)** — le serveur vérifie les releases au démarrage puis toutes les heures (toutes les 6 heures en v1.8.21 et v1.8.22). Quand une version plus récente sort, une fenêtre apparaît en bas à droite de l'écran, une seule fois par version, et reste affichée jusqu'à votre choix : **Télécharger et installer** (vérifie l'empreinte SHA-256 et garde vos réglages), **Nouveautés** ou **Plus tard**. Le menu garde le bouton *Télécharger la mise à jour*.
-- **Démarrer avec Windows (v1.8.21+)** — case dans *Paramètres du serveur MCP › Comportement & sécurité*. Elle active ou désactive la tâche planifiée `TopSolidMcpServer` que crée l'installeur (lancement à l'ouverture de session), ou la recrée si elle manque. Si la tâche a été créée en administrateur, Windows demande une confirmation (UAC).
-- **Signaler un bug / Suggérer une évolution** — ouvre le formulaire GitHub pré-rempli (template bug/feature, version serveur, OS et état de connexion injectés automatiquement ; la clé API est **scrubbée** et tout chemin sous votre dossier de profil Windows `C:\Users\<nom>` est remplacé par `%USERPROFILE%` — votre nom de compte n'apparaît jamais dans l'issue publique).
-- **Langue de l'interface (v1.8.19)** — toute l'interface (menus tray, paramètres, dialogues clé API et mise à jour, installateur, updater) suit la **langue d'affichage Windows** : français sur les systèmes `fr-*`, anglais partout ailleurs (néerlandais, allemand, anglais…), avec un repli anglais et un sélecteur `Automatique / Français / English` dans les *Paramètres du serveur MCP*. Un format régional français avec une interface Windows non francophone reste en anglais.
-:::
+Le serveur démarre, puis repartira tout seul à chaque ouverture de session Windows. Une icône **TopSolid MCP** apparaît près de l'horloge, et la **clé d'accès** est copiée dans le presse-papiers (vous la retrouverez par clic droit sur l'icône › **Copier la clé API**).
 
-L'URL a donner a votre assistant IA reste la meme : `http://127.0.0.1:8080/mcp`.
+## 3. Confier la configuration à votre assistant
 
-::: details La voie manuelle (developpeurs / serveurs sans session graphique)
-Suivre les etapes ci-dessous pour demarrer le serveur a la main.
-:::
+Copiez le texte ci-dessous (bouton en haut à droite du cadre) et collez-le dans votre assistant IA. Il vérifie le serveur, vous demande la clé, configure votre client et fait un essai.
 
-## Etape 1 — Activer l'acces distant dans TopSolid
+<div class="agent-prompt">
 
-Dans TopSolid, aller dans **Outils > Options > General** puis descendre jusqu'a la section **Automation** (tout en bas) :
+```text
+Branche le serveur MCP « TopSolid MCP » sur ce client IA, puis vérifie qu'il marche. L'utilisateur n'est pas forcément informaticien : explique simplement, une étape à la fois, et fais toi-même ce que tes outils te permettent. Réponds dans sa langue.
 
-1. Cocher **"Gerer l'acces distant"**
-2. Verifier que le numero de port est **8090** (valeur par defaut)
-3. Cliquer sur la coche verte pour valider
-4. **Redemarrer TopSolid** (obligatoire — le message l'indique)
+CE QU'IL FAUT SAVOIR
+- Le serveur tourne sur ce PC Windows, à côté de TopSolid 7. Il s'installe avec install\Installer_TopSolidMCP.bat, contenu dans le zip de https://github.com/Julien38300/topsolid-automation-mcp/releases/latest. Une fois installé : icône « TopSolid MCP » près de l'horloge, démarrage automatique.
+- Adresse MCP : http://127.0.0.1:8080/mcp (Streamable HTTP ; l'ancien transport SSE est accepté sur la même adresse).
+- État du serveur, sans clé : GET http://127.0.0.1:8080/status, qui répond {"service":"TopSolid-MCP-Server","version":"...","http":"up",...}.
+- Chaque requête MCP exige la clé : en-tête « X-API-Key: <clé> », ou « Authorization: Bearer <clé> ». Sans clé ou avec une clé fausse : 401.
+- La clé est copiée dans le presse-papiers à l'installation ; sinon clic droit sur l'icône TopSolid MCP > « Copier la clé API ». Elle est chiffrée sur le disque : tu ne peux pas la lire toi-même, demande-la à l'utilisateur.
+- TopSolid doit avoir l'accès distant activé : Outils > Options > Général > Automation > « Gérer l'accès distant », port 8090, puis redémarrage de TopSolid.
 
-::: warning Prerequis obligatoire
-Sans cette option activee, le serveur MCP ne pourra pas se connecter a TopSolid. C'est la cause numero 1 des problemes de connexion.
-:::
+ÉTAPES
+1. Vérifie que le serveur répond sur /status. Sinon, demande si l'icône TopSolid MCP est présente ; si le serveur n'est pas installé, guide l'utilisateur : télécharger le zip, le dézipper (par exemple dans C:\TopSolidMCP), double-cliquer sur install\Installer_TopSolidMCP.bat.
+2. Demande à l'utilisateur de coller la clé. Ne la répète jamais dans tes réponses ; écris-la seulement dans la configuration du client.
+3. Ajoute le serveur sous le nom « topsolid » dans la configuration de CE client. Avant de modifier un fichier, garde une copie et conserve son contenu existant.
+   - Claude Code :
+     claude mcp add --transport http topsolid http://127.0.0.1:8080/mcp --header "X-API-Key: <clé>"
+   - Claude Desktop (%APPDATA%\Claude\claude_desktop_config.json), Cursor, Windsurf, Antigravity :
+     {"mcpServers":{"topsolid":{"url":"http://127.0.0.1:8080/mcp","headers":{"X-API-Key":"<clé>"}}}}
+   - VS Code (.vscode/mcp.json) :
+     {"servers":{"topsolid":{"type":"http","url":"http://127.0.0.1:8080/mcp","headers":{"X-API-Key":"<clé>"}}}}
+   - ChatGPT Desktop et Codex (%USERPROFILE%\.codex\config.toml) : d'abord setx TOPSOLID_MCP_API_KEY "<clé>" puis relancer ChatGPT, et dans le fichier :
+       [mcp_servers.topsolid]
+       url = "http://127.0.0.1:8080/mcp"
+       tool_timeout_sec = 120
+       [mcp_servers.topsolid.env_http_headers]
+       "X-API-Key" = "TOPSOLID_MCP_API_KEY"
+   - Autre client : cherche dans sa documentation comment ajouter un serveur MCP HTTP avec un en-tête.
+   Si tu ne peux pas écrire toi-même la configuration, donne à l'utilisateur le bloc exact et dis-lui où le coller.
+4. Fais redémarrer le client si nécessaire. Vérifie que les outils topsolid_* apparaissent, puis appelle topsolid_get_state. S'il dit que TopSolid n'est pas connecté : TopSolid est fermé, ou l'accès distant n'est pas activé.
+5. Essai final : avec une pièce ouverte dans TopSolid, appelle topsolid_run_recipe avec la recette « read_designation » et montre le résultat.
 
-## Etape 2 — Telecharger le serveur MCP
+EN CAS DE PROBLÈME
+- 401 : clé absente ou fausse, ou client pas relancé après setx.
+- 400 avec 127.0.0.1 : serveur antérieur à la version 1.8.24. Mettre à jour (icône > « Vérifier les mises à jour… ») ou écrire localhost à la place de 127.0.0.1.
+- Port changé : l'adresse exacte est dans l'icône > « Paramètres du serveur MCP… ».
+- Journal du serveur : %LOCALAPPDATA%\TopSolidMcp\logs\server.log
+- Documentation : https://julien38300.github.io/topsolid-automation-mcp/guide/integration
 
-1. Aller sur la [page Releases](https://github.com/Julien38300/topsolid-automation-mcp/releases)
-2. Telecharger `TopSolidMcpServer-vX.Y.Z.zip` de la derniere version
-3. Dezipper dans un dossier, par exemple `C:\TopSolidMCP\`
-
-C'est tout. L'executable `TopSolidMcpServer.exe` est pret a l'emploi.
-
-::: details Compiler depuis les sources (developpeurs)
-```bash
-git clone https://github.com/Julien38300/topsolid-automation-mcp.git
-cd topsolid-automation-mcp/server
-dotnet build TopSolidMcpServer.sln
+ENSUITE, POUR TRAVAILLER DANS TOPSOLID
+- Utilise d'abord les recettes : topsolid_list_recipes pour trouver, topsolid_run_recipe pour lancer.
+- Avant de modifier, d'exporter ou de supprimer quoi que ce soit, dis ce que tu vas faire et attends l'accord de l'utilisateur.
+- Ne mets jamais topsolid_execute_script ni topsolid_modify_script dans les outils autorisés d'office : ils exécutent du code sur ce PC.
 ```
-L'executable sera dans `server/src/bin/Debug/net48/TopSolidMcpServer.exe`.
+
+</div>
+
+Quand c'est fait, demandez-lui par exemple : *« Quelle est la désignation de la pièce ouverte dans TopSolid ? »*
+
+::: tip Votre assistant vous demandera la permission
+Avant de modifier, d'exporter ou de supprimer quoi que ce soit dans TopSolid, l'assistant doit vous dire ce qu'il va faire et attendre votre accord. Gardez cette habitude : n'autorisez pas d'office les outils qui exécutent du code (`topsolid_execute_script`, `topsolid_modify_script`).
 :::
 
-## Etape 3 — Demarrer le serveur (HTTP natif recommande)
+Un souci ? Voir le [guide de dépannage](./troubleshooting).
 
-::: tip Pourquoi le serveur HTTP natif ?
-Depuis la v1.8.0, l'executable embarque lui-meme l'endpoint HTTP : **un seul process** sert a la fois stdio (client configure en `command`) et HTTP natif (clients configures en `url`). Tous vos clients IA HTTP s'y connectent via une simple URL — sans chemin vers l'exe, sans redemarrer les clients quand le serveur change, et avec la possibilite d'ouvrir l'endpoint a claude.ai web ou mobile via un tunnel authentifie.
+---
 
-En mode stdio seul, chaque client IA relance un processus `TopSolidMcpServer.exe` separement. Ca marche, mais c'est plus lourd a configurer et le serveur singleton bloque le deuxieme client.
+## Configuration à la main
+
+Pour configurer vous-même votre client, lancer le serveur sans l'installateur ou régler ses options.
+
+### Ce que fait l'installateur
+
+`install\Installer_TopSolidMCP.bat` génère la clé API (chiffrée par Windows dans `settings.json`, copiée dans le presse-papiers), crée la tâche planifiée qui lance le serveur à l'ouverture de session, et nettoie une éventuelle ancienne installation v1.7. Un seul processus tourne : le serveur, qui répond en stdio et sur le port 8080. Détails dans [`install/README.md`](https://github.com/Julien38300/topsolid-automation-mcp/blob/main/install/README.md).
+
+::: details Le menu de l'icône
+- **Clé API** : générer, copier, régénérer ou révoquer la clé `X-API-Key` (stockée chiffrée DPAPI dans `settings.json`, jamais en clair).
+- **Connexion automatique** : le serveur se reconnecte seul à TopSolid s'il a été lancé avant TopSolid ou si TopSolid est relancé (15 s, puis 30 s, puis 60 s). Activable depuis le menu, état mémorisé.
+- **Nouveautés** : ouvre la page GitHub de la version installée.
+- **Nouvelle version (v1.8.21+)** : le serveur vérifie les versions au démarrage puis toutes les heures. Quand une version plus récente sort, une fenêtre apparaît en bas à droite de l'écran, une seule fois par version : **Télécharger et installer** (vérifie l'empreinte SHA-256 et garde vos réglages), **Nouveautés** ou **Plus tard**.
+- **Démarrer avec Windows (v1.8.21+)** : case dans *Paramètres du serveur MCP › Comportement & sécurité*, qui active ou désactive la tâche planifiée `TopSolidMcpServer`, ou la recrée si elle manque.
+- **Signaler un bug / Suggérer une évolution** : ouvre le formulaire GitHub pré-rempli (version, OS, état de connexion). La clé API est retirée, et tout chemin sous `C:\Users\<nom>` est remplacé par `%USERPROFILE%`.
+- **Langue (v1.8.19)** : l'interface suit la langue d'affichage de Windows (français sur les systèmes `fr-*`, anglais ailleurs), avec un sélecteur `Automatique / Français / English` dans les *Paramètres du serveur MCP*.
 :::
 
-**Aucun prerequis supplementaire** — pas de Node.js, tout est dans l'executable.
-
-::: tip Le serveur natif est dans le zip depuis la v1.8.0
-Les etapes ci-dessous restent utiles pour les developpeurs et les serveurs sans session graphique. Pour l'experience complete sans terminal, utilise le dossier `install/` du zip (voir la voie noob en haut de cette page).
-:::
-
+::: details Lancer le serveur sans l'installateur (développeurs, postes sans session graphique)
 ```powershell
 cd C:\TopSolidMCP
 .\TopSolidMcpServer.exe --http-standalone
@@ -89,9 +114,18 @@ Sortie attendue :
 [MCP-INFO] API key: read from settings.json (DPAPI) / TOPSOLID_MCP_API_KEY / auto-generated
 ```
 
-Laissez ce terminal ouvert. Le serveur tourne tant que la fenetre est ouverte ; l'installer cree la tache planifiee qui fait la meme chose sans console.
+Le serveur tourne tant que cette fenêtre reste ouverte ; l'installateur crée la tâche planifiée qui fait la même chose sans console.
 
-## Etape 4 — Configurer votre assistant IA
+Pour compiler depuis les sources :
+```bash
+git clone https://github.com/Julien38300/topsolid-automation-mcp.git
+cd topsolid-automation-mcp/server
+dotnet build TopSolidMcpServer.sln
+```
+L'exécutable est dans `server/src/bin/Debug/net48/TopSolidMcpServer.exe`.
+:::
+
+## Configurer votre client
 
 ### La clé API et l'URL, d'abord
 
@@ -104,7 +138,7 @@ Sans le header `X-API-Key`, tout client HTTP reçoit `401`. Testez votre serveur
 
 ```powershell
 curl http://127.0.0.1:8080/status
-# -> {"service":"TopSolid-MCP-Server","version":"1.8.10","http":"up",...}
+# -> {"service":"TopSolid-MCP-Server","version":"1.8.25","http":"up",...}
 ```
 
 ### Mode HTTP natif (recommande) — une URL pour tous
@@ -278,15 +312,3 @@ Passez par un **tunnel nomme derriere Cloudflare Access** — procedure detaille
 :::
 
 Une fois l'application Cloudflare Access en place, dans claude.ai : **Settings → Connecteurs → Ajouter un connecteur personnalise** → `https://topsolid-mcp.votredomaine.com/mcp`
-
-## Etape 5 — Tester
-
-Dans votre assistant IA, demandez :
-
-> "Quelle est la designation de la piece ouverte dans TopSolid ?"
-
-L'assistant doit appeler `topsolid_run_recipe` avec la recette `read_designation` et retourner la designation du document actif.
-
-## Ca ne marche pas ?
-
-Consultez le [guide de depannage](./troubleshooting).

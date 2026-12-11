@@ -12,7 +12,7 @@ TopSolid MCP supporte deux modes de connexion. L'endpoint HTTP natif est recomma
 | claude.ai web / app | Oui (via tunnel) | Non |
 | Node.js requis | **Non** (natif dans l'exe) | Non |
 
-**Le serveur vient dans le zip de release** : dezipper, double-clic sur `install\Installer_TopSolidMCP.bat` (voie noob) ou lancer l'exe avec `--http-standalone`. Laissez la console ouverte ; en usage quotidien, l'installer a deja cree la tache planifiee qui fait le travail.
+**Le serveur vient dans le zip de release** : dezipper, double-clic sur `install\Installer_TopSolidMCP.bat` ou lancer l'exe avec `--http-standalone`. Laissez la console ouverte ; en usage quotidien, l'installer a deja cree la tache planifiee qui fait le travail.
 
 ---
 
